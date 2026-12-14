@@ -1,3 +1,4 @@
+using System.Linq;
 using LightTextEditorPlus.Core.Document;
 using LightTextEditorPlus.Core.Document.Segments;
 using LightTextEditorPlus.Core.Document.UndoRedo;
@@ -10,6 +11,49 @@ namespace LightTextEditorPlus.Core.Tests.Document.DocumentManagers;
 [TestClass()]
 public class DocumentManagerSetParagraphPropertyTests
 {
+    [DataTestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    public void FontSizeMultipleLineSpaceAppliesToFirstLineAndEmptyParagraph(int paragraphIndex)
+    {
+        var editor = TestHelper.GetTextEditorCore();
+        var document = editor.DocumentManager;
+        document.SetStyleTextRunProperty<LayoutOnlyRunProperty>(p => p with { FontSize = 20 });
+        editor.AppendText("a\r\n");
+        var index = new ParagraphIndex(paragraphIndex);
+        var property = document.GetParagraphProperty(index) with
+        {
+            LineSpacing = TextLineSpacings.FontSizeMultipleLineSpace(1.42)
+        };
+
+        document.SetParagraphProperty(index, property);
+
+        var paragraph = editor.GetRenderInfo().GetParagraphRenderInfoList().ElementAt(paragraphIndex);
+        var line = paragraph.GetLineRenderInfoList().Single();
+        Assert.AreEqual(28.4, line.LineLayoutData.LineContentSize.Height, 0.0001);
+    }
+
+    [TestMethod]
+    public void FontSizeMultipleLineSpaceTracksFontSizeChanges()
+    {
+        var editor = TestHelper.GetTextEditorCore();
+        var document = editor.DocumentManager;
+        editor.AppendText("a");
+        var index = new ParagraphIndex(0);
+        var property = document.GetParagraphProperty(index) with
+        {
+            LineSpacing = TextLineSpacings.FontSizeMultipleLineSpace(1.42)
+        };
+        document.SetParagraphProperty(index, property);
+
+        editor.SelectAll();
+        document.SetRunProperty<LayoutOnlyRunProperty>(p => p with { FontSize = 36 }, editor.CurrentSelection);
+
+        var paragraph = editor.GetRenderInfo().GetParagraphRenderInfoList().Single();
+        var line = paragraph.GetLineRenderInfoList().Single();
+        Assert.AreEqual(51.12, line.LineLayoutData.LineContentSize.Height, 0.0001);
+    }
+
     [ContractTestCase()]
     public void TestSetParagraphLayout()
     {

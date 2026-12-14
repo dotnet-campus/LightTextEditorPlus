@@ -28,6 +28,12 @@ public static class TextLineSpacings
         return new MultipleTextLineSpace(lineSpacing);
     }
 
+    /// <inheritdoc cref="FontSizeMultipleTextLineSpace"/>
+    public static ITextLineSpacing FontSizeMultipleLineSpace(double multiplier)
+    {
+        return new FontSizeMultipleTextLineSpace(multiplier);
+    }
+
     /// <summary>
     /// 固定行距
     /// </summary>

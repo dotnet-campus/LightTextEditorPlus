@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -669,6 +669,10 @@ abstract class ArrangingLayoutProvider
                         argument.MaxFontSizeCharRunProperty,
                         lineSpacing);
             }
+        }
+        else if (textLineSpacing is FontSizeMultipleTextLineSpace fontSizeMultipleTextLineSpace)
+        {
+            lineHeight = argument.MaxFontSizeCharRunProperty.FontSize * fontSizeMultipleTextLineSpace.Multiplier;
         }
         else if (textLineSpacing is ExactlyTextLineSpace exactlyTextLineSpace)
         {
