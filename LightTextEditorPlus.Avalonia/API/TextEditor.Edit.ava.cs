@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -8,6 +8,7 @@ using LightTextEditorPlus.Core;
 using LightTextEditorPlus.Core.Carets;
 using LightTextEditorPlus.Core.Diagnostics.LogInfos;
 using LightTextEditorPlus.Core.Document;
+using LightTextEditorPlus.Core.Document.Segments;
 using LightTextEditorPlus.Core.Editing;
 using LightTextEditorPlus.Core.Primitive;
 using LightTextEditorPlus.Document;
@@ -189,6 +190,27 @@ namespace LightTextEditorPlus
             (in Selection selection) => TextEditorCore.DocumentManager.GetRunPropertyRange(in selection)
             // 从 IReadOnlyRunProperty 转换为 RunProperty 类型。类型明确，使用 Cast 强行转换
             .Cast<SkiaTextRunProperty>();
+
+        /// <inheritdoc cref="DocumentManager.SetParagraphStartRunProperty"/>
+        public void SetParagraphStartRunProperty(ParagraphIndex index, SkiaTextRunProperty runProperty)
+        {
+            TextEditorCore.DocumentManager.SetParagraphStartRunProperty(index, runProperty);
+        }
+
+        /// <inheritdoc cref="DocumentManager.SetParagraphStartRunProperty"/>
+        public void ConfigParagraphStartRunProperty(ParagraphIndex index, ConfigRunProperty config)
+        {
+            var runProperty = GetParagraphStartRunProperty(index);
+            var newRunProperty = config(runProperty);
+            SetParagraphStartRunProperty(index, newRunProperty);
+        }
+
+        /// <inheritdoc cref="DocumentManager.GetParagraphStartRunProperty"/>
+        public SkiaTextRunProperty GetParagraphStartRunProperty(ParagraphIndex index)
+        {
+            var runProperty = TextEditorCore.DocumentManager.GetParagraphStartRunProperty(index);
+            return (SkiaTextRunProperty) runProperty;
+        }
 
         /// <summary>
         /// 设置字体名

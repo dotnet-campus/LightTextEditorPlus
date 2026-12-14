@@ -19,6 +19,25 @@ namespace LightTextEditorPlus.Tests;
 public class TextEditorStyleTest
 {
     [UIContractTestCase]
+    public void ConfigParagraphStartRunProperty()
+    {
+        "在空段落已有字号的基础上修改起始字号".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var textEditor = context.TextEditor;
+            textEditor.Text = "a\r\n";
+            var index = new ParagraphIndex(1);
+            var property = textEditor.StyleRunProperty with { FontSize = 32 };
+            textEditor.SetParagraphStartRunProperty(index, property);
+
+            textEditor.ConfigParagraphStartRunProperty(index, p => p with { FontSize = p.FontSize + 2 });
+
+            RunProperty result = textEditor.GetParagraphStartRunProperty(index);
+            Assert.AreEqual(34d, result.FontSize);
+        });
+    }
+
+    [UIContractTestCase]
     public void FeaturesSwitch()
     {
         "禁用 SetFontSize 功能开关后，SetFontSize 不生效".Test(() =>

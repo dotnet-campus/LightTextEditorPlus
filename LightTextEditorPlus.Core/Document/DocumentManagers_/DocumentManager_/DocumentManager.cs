@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -295,6 +295,35 @@ namespace LightTextEditorPlus.Core.Document
             NotifyDocumentChanging(DocumentChangeKind.OnlyStyle);
             paragraphData.SetParagraphProperty(paragraphProperty);
             NotifyDocumentChanged(DocumentChangeKind.OnlyStyle);
+        }
+
+        /// <summary>
+        /// 设置段落的起始字符属性。通常只用于空段落的样式，如设置空段的行高。非空段落的起始属性由首字符决定，设置后也很快被覆盖为首字符的字符属性
+        /// </summary>
+        public void SetParagraphStartRunProperty(ParagraphIndex paragraphIndex, IReadOnlyRunProperty runProperty)
+        {
+            ArgumentNullException.ThrowIfNull(runProperty);
+            var paragraph = ParagraphManager.GetParagraph(paragraphIndex);
+            var oldValue = paragraph.ParagraphStartRunProperty;
+            var platformRunPropertyCreator = TextEditor.PlatformProvider.GetPlatformRunPropertyCreator();
+            var newValue = platformRunPropertyCreator.ToPlatformRunProperty(null, runProperty);
+            if (Equals(oldValue, newValue))
+            {
+                return;
+            }
+
+            NotifyDocumentChanging(DocumentChangeKind.OnlyStyle);
+            paragraph.SetParagraphStartRunProperty(newValue);
+            NotifyDocumentChanged(DocumentChangeKind.OnlyStyle);
+        }
+
+        /// <summary>
+        /// 获取指定段落的起始字符属性。
+        /// </summary>
+        public IReadOnlyRunProperty GetParagraphStartRunProperty(ParagraphIndex paragraphIndex)
+        {
+            var paragraph = GetParagraph(paragraphIndex);
+            return paragraph.ParagraphStartRunProperty;
         }
 
         /// <summary>
