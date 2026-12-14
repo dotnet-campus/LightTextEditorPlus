@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 using dotnetCampus.UITest.WPF;
@@ -34,6 +36,30 @@ public class TextEditorStyleTest
 
             RunProperty result = textEditor.GetParagraphStartRunProperty(index);
             Assert.AreEqual(34d, result.FontSize);
+        });
+    }
+
+    [UIContractTestCase]
+    public void InheritedForegroundPreservesRunColors()
+    {
+        "挂载到设置了前景色的父容器时，保留各文本片段的前景色".Test(() =>
+        {
+            var textEditor = new TextEditor();
+            textEditor.AppendText("Dark");
+            var blueProperty = textEditor.StyleRunProperty with
+            {
+                Foreground = new ImmutableBrush(Brushes.Blue)
+            };
+            textEditor.AppendRun(new ImmutableTextRun("Blue", blueProperty));
+            var parent = new Border();
+            TextElement.SetForeground(parent, Brushes.Red);
+            var selection = textEditor.GetAllDocumentSelection();
+            var expected = textEditor.GetRunPropertyRange(selection).Select(p => p.Foreground.Value).ToArray();
+
+            parent.Child = textEditor;
+
+            var actual = textEditor.GetRunPropertyRange(selection).Select(p => p.Foreground.Value).ToArray();
+            CollectionAssert.AreEqual(expected, actual);
         });
     }
 
