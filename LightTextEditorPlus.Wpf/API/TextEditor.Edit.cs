@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -7,6 +7,7 @@ using LightTextEditorPlus.Core;
 using LightTextEditorPlus.Core.Carets;
 using LightTextEditorPlus.Core.Diagnostics.LogInfos;
 using LightTextEditorPlus.Core.Document;
+using LightTextEditorPlus.Core.Document.Segments;
 using LightTextEditorPlus.Core.Editing;
 using LightTextEditorPlus.Core.Primitive;
 using LightTextEditorPlus.Document;
@@ -155,6 +156,27 @@ public partial class TextEditor
         (in Selection selection) => TextEditorCore.DocumentManager.GetRunPropertyRange(in selection)
         // 从 IReadOnlyRunProperty 转换为 RunProperty 类型。类型明确，使用 Cast 强行转换
         .Cast<RunProperty>();
+
+    /// <inheritdoc cref="DocumentManager.SetParagraphStartRunProperty"/>
+    public void SetParagraphStartRunProperty(ParagraphIndex index, RunProperty runProperty)
+    {
+        TextEditorCore.DocumentManager.SetParagraphStartRunProperty(index, runProperty);
+    }
+
+    /// <inheritdoc cref="DocumentManager.SetParagraphStartRunProperty"/>
+    public void ConfigParagraphStartRunProperty(ParagraphIndex index, ConfigRunProperty config)
+    {
+        var runProperty = GetParagraphStartRunProperty(index);
+        var newRunProperty = config(runProperty);
+        SetParagraphStartRunProperty(index, newRunProperty);
+    }
+
+    /// <inheritdoc cref="DocumentManager.GetParagraphStartRunProperty"/>
+    public RunProperty GetParagraphStartRunProperty(ParagraphIndex index)
+    {
+        var runProperty = TextEditorCore.DocumentManager.GetParagraphStartRunProperty(index);
+        return (RunProperty) runProperty;
+    }
 
     /// <summary>
     /// 设置字体名
