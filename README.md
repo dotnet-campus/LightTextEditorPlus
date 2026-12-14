@@ -1,10 +1,10 @@
-# 文本库
+﻿# 文本库
 
 [![Build](https://github.com/dotnet-campus/LightTextEditorPlus/actions/workflows/LightTextEditorPlusBuild.yml/badge.svg)](https://github.com/dotnet-campus/LightTextEditorPlus/actions/workflows/LightTextEditorPlusBuild.yml)
-[![NuGet WPF](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf.svg?label=WPF)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf)
-[![NuGet Avalonia](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Avalonia.svg?label=Avalonia)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Avalonia)
-[![NuGet Skia](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.Skia.svg?label=Skia)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.Skia)
-[![NuGet Core](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.Core.svg?label=Core)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.Core)
+[![NuGet LightTextEditorPlus.WPF](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf.svg?label=WPF)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf)
+[![NuGet LightTextEditorPlus.Avalonia](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Avalonia.svg?label=LightTextEditorPlus.Avalonia)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Avalonia)
+[![NuGet LightTextEditorPlus.Skia](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.Skia.svg?label=LightTextEditorPlus.Skia)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.Skia)
+[![NuGet LightTextEditorPlus.Core](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.Core.svg?label=LightTextEditorPlus.Core)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.Core)
 
 高控制的富文本布局库。当前可当成简单的 `TextBlock` 或 `TextBox` 使用，并附带基础富文本能力。
 
