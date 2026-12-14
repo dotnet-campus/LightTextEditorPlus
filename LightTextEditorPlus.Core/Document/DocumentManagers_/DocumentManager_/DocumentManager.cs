@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -298,7 +298,7 @@ namespace LightTextEditorPlus.Core.Document
         }
 
         /// <summary>
-        /// 设置空段落的起始字符属性。非空段落的起始属性由首字符决定。
+        /// 设置段落的起始字符属性。通常只用于空段落的样式，如设置空段的行高。非空段落的起始属性由首字符决定，设置后也很快被覆盖为首字符的字符属性
         /// </summary>
         public void SetParagraphStartRunProperty(ParagraphIndex paragraphIndex, IReadOnlyRunProperty runProperty)
         {
