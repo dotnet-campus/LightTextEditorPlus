@@ -12,6 +12,34 @@ namespace LightTextEditorPlus.Tests;
 public class RunPropertyTest
 {
     [UIContractTestCase]
+    public void ChangeCachedTypeface()
+    {
+        "缓存正体字形后切换斜体，使用斜体字形".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var normal = context.TextEditor.StyleRunProperty with { FontName = new FontName("Arial") };
+            normal.GetGlyphTypeface('a');
+
+            var italic = normal with { FontStyle = System.Windows.FontStyles.Italic };
+            var glyph = italic.GetGlyphTypeface('a');
+
+            Assert.AreEqual(System.Windows.FontStyles.Italic, glyph.Style);
+        });
+
+        "缓存常规字形后切换粗体，使用粗体字形".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var normal = context.TextEditor.StyleRunProperty with { FontName = new FontName("Arial") };
+            normal.GetGlyphTypeface('a');
+
+            var bold = normal with { FontWeight = System.Windows.FontWeights.Bold };
+            var glyph = bold.GetGlyphTypeface('a');
+
+            Assert.AreEqual(System.Windows.FontWeights.Bold, glyph.Weight);
+        });
+    }
+
+    [UIContractTestCase]
     public void GetGlyphTypeface()
     {
         "没有修改 RunProperty 的字体相关属性，可以获取和样式相同的 GlyphTypeface 对象".Test(() =>
