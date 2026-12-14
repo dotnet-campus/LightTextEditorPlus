@@ -1,10 +1,13 @@
-﻿CurrentCaretRunProperty
+CurrentCaretRunProperty
 StyleRunProperty
 CreateRunProperty
 SetStyleTextRunProperty
 SetCurrentCaretRunProperty
 SetRunProperty
 GetRunPropertyRange
+// 段落起始字符属性
+SetParagraphStartRunProperty
+GetParagraphStartRunProperty
 // 设置样式
 // RunProperty
 SetFontName
