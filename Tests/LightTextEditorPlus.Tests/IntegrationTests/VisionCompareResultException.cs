@@ -1,10 +1,12 @@
-﻿using TextVisionComparer;
+using TextVisionComparer;
 
 namespace LightTextEditorPlus.Tests.IntegrationTests;
 
 public class VisionCompareResultException(string name, VisionCompareResult result, string assertImageFilePath, string imageFilePath) : Exception
 {
-    public override string ToString()
+    public override string Message => GetMessage();
+
+    private string GetMessage()
     {
         var debugReason = result.Success ? "" : $"\r\n对比的调试原因:{result.DebugReason}";
 

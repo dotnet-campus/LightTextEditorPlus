@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -40,7 +40,7 @@ public record RunProperty : LayoutOnlyRunProperty, IEquatable<RunProperty>
         {
             if (!base.FontName.Equals(value))
             {
-                _renderingFontInfo = null;
+                ClearTypefaceCache();
             }
 
             base.FontName = value;
@@ -114,7 +114,15 @@ public record RunProperty : LayoutOnlyRunProperty, IEquatable<RunProperty>
     /// </summary>
     public FontStretch Stretch
     {
-        init => _stretch = value;
+        init
+        {
+            if (Stretch != value)
+            {
+                ClearTypefaceCache();
+            }
+
+            _stretch = value;
+        }
         get => _stretch ?? DefaultFontStretch;
     }
 
@@ -134,7 +142,15 @@ public record RunProperty : LayoutOnlyRunProperty, IEquatable<RunProperty>
     /// </summary>
     public FontWeight FontWeight
     {
-        init => _fontWeight = value;
+        init
+        {
+            if (FontWeight != value)
+            {
+                ClearTypefaceCache();
+            }
+
+            _fontWeight = value;
+        }
         get => _fontWeight ?? DefaultFontWeight;
     }
 
@@ -154,7 +170,15 @@ public record RunProperty : LayoutOnlyRunProperty, IEquatable<RunProperty>
     /// </summary>
     public FontStyle FontStyle
     {
-        init => _fontStyle = value;
+        init
+        {
+            if (FontStyle != value)
+            {
+                ClearTypefaceCache();
+            }
+
+            _fontStyle = value;
+        }
         get => _fontStyle ?? DefaultFontStyle;
     }
 
@@ -270,6 +294,12 @@ public record RunProperty : LayoutOnlyRunProperty, IEquatable<RunProperty>
     }
 
     private RenderingFontInfo? _renderingFontInfo;
+
+    private void ClearTypefaceCache()
+    {
+        _renderingFontInfo = null;
+        _cacheFallbackGlyphTypeface = null;
+    }
 
     #endregion
 

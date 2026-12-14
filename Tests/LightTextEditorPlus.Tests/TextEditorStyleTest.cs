@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 using dotnetCampus.UITest.WPF;
@@ -35,6 +37,100 @@ public class TextEditorStyleTest
             RunProperty result = textEditor.GetParagraphStartRunProperty(index);
             Assert.AreEqual(34d, result.FontSize);
         });
+    }
+
+    [UIContractTestCase]
+    public void InheritedForegroundPreservesRunColors()
+    {
+        "挂载到设置了前景色的父容器时，保留各文本片段的前景色".Test(() =>
+        {
+            var textEditor = new TextEditor();
+            textEditor.AppendText("Dark");
+            var blueProperty = textEditor.StyleRunProperty with
+            {
+                Foreground = new ImmutableBrush(Brushes.Blue)
+            };
+            textEditor.AppendRun(new ImmutableTextRun("Blue", blueProperty));
+            var parent = new Border();
+            TextElement.SetForeground(parent, Brushes.Red);
+            var selection = textEditor.GetAllDocumentSelection();
+            var expected = textEditor.GetRunPropertyRange(selection).Select(p => p.Foreground.Value).ToArray();
+
+            parent.Child = textEditor;
+
+            var actual = textEditor.GetRunPropertyRange(selection).Select(p => p.Foreground.Value).ToArray();
+            CollectionAssert.AreEqual(expected, actual);
+        });
+    }
+
+    [UIContractTestCase]
+    public void ForegroundChanges()
+    {
+        "父容器修改前景色时保留正文颜色".Test(() =>
+        {
+            var (parent, editor) = CreateEditorWithBlueText();
+
+            TextElement.SetForeground(parent, Brushes.Green);
+
+            Assert.AreEqual(Brushes.Blue, GetTextBrush(editor));
+        });
+
+        "从父容器卸载后保留正文颜色".Test(() =>
+        {
+            var (parent, editor) = CreateEditorWithBlueText();
+
+            parent.Child = null;
+
+            Assert.AreEqual(Brushes.Blue, GetTextBrush(editor));
+        });
+
+        "移动到不同前景色的父容器后保留正文颜色".Test(() =>
+        {
+            var (parent, editor) = CreateEditorWithBlueText();
+            var other = new Border();
+            TextElement.SetForeground(other, Brushes.Green);
+
+            parent.Child = null;
+            other.Child = editor;
+
+            Assert.AreEqual(Brushes.Blue, GetTextBrush(editor));
+        });
+
+        "本地设置前景色时更新正文颜色".Test(() =>
+        {
+            var (_, editor) = CreateEditorWithBlueText();
+
+            TextElement.SetForeground(editor, Brushes.Green);
+
+            Assert.AreEqual(Brushes.Green, GetTextBrush(editor));
+        });
+
+        "继承父容器前景色时仍可通过 SetForeground 修改正文颜色".Test(() =>
+        {
+            var (_, editor) = CreateEditorWithBlueText();
+
+            editor.SetForeground(new ImmutableBrush(Brushes.Green));
+
+            Assert.AreEqual(Brushes.Green, GetTextBrush(editor));
+        });
+
+        static (Border Parent, TextEditor Editor) CreateEditorWithBlueText()
+        {
+            var parent = new Border();
+            TextElement.SetForeground(parent, Brushes.Red);
+            var editor = new TextEditor();
+            parent.Child = editor;
+            var property = editor.StyleRunProperty with { Foreground = new ImmutableBrush(Brushes.Blue) };
+            editor.AppendRun(new ImmutableTextRun("a", property));
+            return (parent, editor);
+        }
+
+        static Brush GetTextBrush(TextEditor editor)
+        {
+            var selection = editor.GetAllDocumentSelection();
+            var property = editor.GetRunPropertyRange(selection).Single();
+            return property.Foreground.Value;
+        }
     }
 
     [UIContractTestCase]
