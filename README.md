@@ -1,7 +1,7 @@
 ﻿# 文本库
 
 [![Build](https://github.com/dotnet-campus/LightTextEditorPlus/actions/workflows/LightTextEditorPlusBuild.yml/badge.svg)](https://github.com/dotnet-campus/LightTextEditorPlus/actions/workflows/LightTextEditorPlusBuild.yml)
-[![NuGet LightTextEditorPlus.WPF](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf.svg?label=WPF)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf)
+[![NuGet LightTextEditorPlus.WPF](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf.svg?label=LightTextEditorPlus.WPF)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Wpf)
 [![NuGet LightTextEditorPlus.Avalonia](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.AllInOne.Avalonia.svg?label=LightTextEditorPlus.Avalonia)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.AllInOne.Avalonia)
 [![NuGet LightTextEditorPlus.Skia](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.Skia.svg?label=LightTextEditorPlus.Skia)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.Skia)
 [![NuGet LightTextEditorPlus.Core](https://img.shields.io/nuget/v/DotNetCampus.LightTextEditorPlus.Core.svg?label=LightTextEditorPlus.Core)](https://www.nuget.org/packages/DotNetCampus.LightTextEditorPlus.Core)
