@@ -352,7 +352,15 @@ public partial class TextEditor : FrameworkElement, IRenderManager, IIMETextEdit
     {
         if (e.Property == TextElement.ForegroundProperty)
         {
-            // 被设置文本前景色
+            var source = DependencyPropertyHelper.GetValueSource(this, e.Property);
+            //  被设置文本前景色时，要区分一下来源是什么。对于 Local 强设置的，就应该改前景色；如果是继承或默认色的，应该忽略
+            if (source.BaseValueSource is BaseValueSource.Inherited or BaseValueSource.Default)
+            {
+                // 从父容器继承前景色或恢复默认颜色时，保留正文各片段原有的颜色。避免先完成文本样式设置之后，加入到 WPF 容器时，由于继承前景色刷新，导致颜色被覆盖
+                // 修复：https://github.com/dotnet-campus/LightTextEditorPlus/issues/6
+                return;
+            }
+
             var brush = e.NewValue as Brush;
             if (brush is null)
             {

@@ -64,6 +64,76 @@ public class TextEditorStyleTest
     }
 
     [UIContractTestCase]
+    public void ForegroundChanges()
+    {
+        "父容器修改前景色时保留正文颜色".Test(() =>
+        {
+            var (parent, editor) = CreateEditorWithBlueText();
+
+            TextElement.SetForeground(parent, Brushes.Green);
+
+            Assert.AreEqual(Brushes.Blue, GetTextBrush(editor));
+        });
+
+        "从父容器卸载后保留正文颜色".Test(() =>
+        {
+            var (parent, editor) = CreateEditorWithBlueText();
+
+            parent.Child = null;
+
+            Assert.AreEqual(Brushes.Blue, GetTextBrush(editor));
+        });
+
+        "移动到不同前景色的父容器后保留正文颜色".Test(() =>
+        {
+            var (parent, editor) = CreateEditorWithBlueText();
+            var other = new Border();
+            TextElement.SetForeground(other, Brushes.Green);
+
+            parent.Child = null;
+            other.Child = editor;
+
+            Assert.AreEqual(Brushes.Blue, GetTextBrush(editor));
+        });
+
+        "本地设置前景色时更新正文颜色".Test(() =>
+        {
+            var (_, editor) = CreateEditorWithBlueText();
+
+            TextElement.SetForeground(editor, Brushes.Green);
+
+            Assert.AreEqual(Brushes.Green, GetTextBrush(editor));
+        });
+
+        "继承父容器前景色时仍可通过 SetForeground 修改正文颜色".Test(() =>
+        {
+            var (_, editor) = CreateEditorWithBlueText();
+
+            editor.SetForeground(new ImmutableBrush(Brushes.Green));
+
+            Assert.AreEqual(Brushes.Green, GetTextBrush(editor));
+        });
+
+        static (Border Parent, TextEditor Editor) CreateEditorWithBlueText()
+        {
+            var parent = new Border();
+            TextElement.SetForeground(parent, Brushes.Red);
+            var editor = new TextEditor();
+            parent.Child = editor;
+            var property = editor.StyleRunProperty with { Foreground = new ImmutableBrush(Brushes.Blue) };
+            editor.AppendRun(new ImmutableTextRun("a", property));
+            return (parent, editor);
+        }
+
+        static Brush GetTextBrush(TextEditor editor)
+        {
+            var selection = editor.GetAllDocumentSelection();
+            var property = editor.GetRunPropertyRange(selection).Single();
+            return property.Foreground.Value;
+        }
+    }
+
+    [UIContractTestCase]
     public void FeaturesSwitch()
     {
         "禁用 SetFontSize 功能开关后，SetFontSize 不生效".Test(() =>
