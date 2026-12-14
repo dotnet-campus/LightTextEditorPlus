@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using LightTextEditorPlus.Core.Document;
 using LightTextEditorPlus.Core.Document.Segments;
 using LightTextEditorPlus.Core.TestsFramework;
@@ -63,17 +63,5 @@ public class DocumentManagerParagraphStartRunPropertyTests
         editor.AppendText("b");
 
         Assert.AreEqual(property, editor.DocumentManager.CurrentCaretRunProperty);
-    }
-
-    [TestMethod]
-    public void NonEmptyParagraphKeepsFirstCharacterProperty()
-    {
-        var editor = TestHelper.GetLayoutTestTextEditor();
-        editor.AppendText("a");
-        var index = new ParagraphIndex(0);
-
-        editor.DocumentManager.SetParagraphStartRunProperty(index, new LayoutOnlyRunProperty { FontSize = 48 });
-
-        Assert.AreEqual(20d, editor.DocumentManager.GetParagraphStartRunProperty(index).FontSize);
     }
 }

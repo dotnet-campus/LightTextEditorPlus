@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -304,11 +304,6 @@ namespace LightTextEditorPlus.Core.Document
         {
             ArgumentNullException.ThrowIfNull(runProperty);
             var paragraph = ParagraphManager.GetParagraph(paragraphIndex);
-            if (!paragraph.IsEmptyParagraph)
-            {
-                return;
-            }
-
             var oldValue = paragraph.ParagraphStartRunProperty;
             var platformRunPropertyCreator = TextEditor.PlatformProvider.GetPlatformRunPropertyCreator();
             var newValue = platformRunPropertyCreator.ToPlatformRunProperty(null, runProperty);
