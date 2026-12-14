@@ -163,6 +163,10 @@ public partial class TextEditor
         TextEditorCore.DocumentManager.SetParagraphStartRunProperty(index, runProperty);
     }
 
+    /// <inheritdoc cref="SetParagraphStartRunProperty(ParagraphIndex, RunProperty)"/>
+    public void SetParagraphStartRunProperty(ITextParagraph paragraph, RunProperty runProperty)
+        => SetParagraphStartRunProperty(paragraph.Index, runProperty);
+
     /// <inheritdoc cref="DocumentManager.SetParagraphStartRunProperty"/>
     public void ConfigParagraphStartRunProperty(ParagraphIndex index, ConfigRunProperty config)
     {
@@ -171,12 +175,20 @@ public partial class TextEditor
         SetParagraphStartRunProperty(index, newRunProperty);
     }
 
+    /// <inheritdoc cref="ConfigParagraphStartRunProperty(ParagraphIndex, ConfigRunProperty)"/>
+    public void ConfigParagraphStartRunProperty(ITextParagraph paragraph, ConfigRunProperty config)
+        => ConfigParagraphStartRunProperty(paragraph.Index, config);
+
     /// <inheritdoc cref="DocumentManager.GetParagraphStartRunProperty"/>
     public RunProperty GetParagraphStartRunProperty(ParagraphIndex index)
     {
         var runProperty = TextEditorCore.DocumentManager.GetParagraphStartRunProperty(index);
         return (RunProperty) runProperty;
     }
+
+    /// <inheritdoc cref="GetParagraphStartRunProperty(ParagraphIndex)"/>
+    public RunProperty GetParagraphStartRunProperty(ITextParagraph paragraph)
+        => GetParagraphStartRunProperty(paragraph.Index);
 
     /// <summary>
     /// 设置字体名

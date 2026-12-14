@@ -14,6 +14,24 @@ namespace LightTextEditorPlus.Avalonia.Tests;
 [TestClass]
 public class TextEditorStyleTest
 {
+    [TestMethod("通过段落对象修改空段起始字号")]
+    public async Task ConfigParagraphStartRunPropertyByParagraphAsync()
+    {
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var editor = context.TextEditor;
+            editor.Text = "a\r\n";
+            var paragraph = editor.ParagraphList[1];
+
+            editor.SetParagraphStartRunProperty(paragraph, editor.StyleRunProperty with { FontSize = 32 });
+            editor.ConfigParagraphStartRunProperty(paragraph, p => p with { FontSize = p.FontSize + 2 });
+
+            SkiaTextRunProperty result = editor.GetParagraphStartRunProperty(paragraph);
+            Assert.AreEqual(34d, result.FontSize);
+        });
+    }
+
     [TestMethod("在空段落已有字号的基础上修改起始字号")]
     public async Task ConfigParagraphStartRunPropertyAsync()
     {

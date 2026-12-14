@@ -197,6 +197,10 @@ namespace LightTextEditorPlus
             TextEditorCore.DocumentManager.SetParagraphStartRunProperty(index, runProperty);
         }
 
+        /// <inheritdoc cref="SetParagraphStartRunProperty(ParagraphIndex, SkiaTextRunProperty)"/>
+        public void SetParagraphStartRunProperty(ITextParagraph paragraph, SkiaTextRunProperty runProperty)
+            => SetParagraphStartRunProperty(paragraph.Index, runProperty);
+
         /// <inheritdoc cref="DocumentManager.SetParagraphStartRunProperty"/>
         public void ConfigParagraphStartRunProperty(ParagraphIndex index, ConfigRunProperty config)
         {
@@ -205,12 +209,20 @@ namespace LightTextEditorPlus
             SetParagraphStartRunProperty(index, newRunProperty);
         }
 
+        /// <inheritdoc cref="ConfigParagraphStartRunProperty(ParagraphIndex, ConfigRunProperty)"/>
+        public void ConfigParagraphStartRunProperty(ITextParagraph paragraph, ConfigRunProperty config)
+            => ConfigParagraphStartRunProperty(paragraph.Index, config);
+
         /// <inheritdoc cref="DocumentManager.GetParagraphStartRunProperty"/>
         public SkiaTextRunProperty GetParagraphStartRunProperty(ParagraphIndex index)
         {
             var runProperty = TextEditorCore.DocumentManager.GetParagraphStartRunProperty(index);
             return (SkiaTextRunProperty) runProperty;
         }
+
+        /// <inheritdoc cref="GetParagraphStartRunProperty(ParagraphIndex)"/>
+        public SkiaTextRunProperty GetParagraphStartRunProperty(ITextParagraph paragraph)
+            => GetParagraphStartRunProperty(paragraph.Index);
 
         /// <summary>
         /// 设置字体名

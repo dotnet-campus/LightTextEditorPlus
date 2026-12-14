@@ -21,6 +21,95 @@ namespace LightTextEditorPlus.Tests;
 public class TextEditorStyleTest
 {
     [UIContractTestCase]
+    public void ParagraphObjectOverloads()
+    {
+        "逐段将多倍行距转换为相同倍率的字号行距".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var editor = context.TextEditor;
+            editor.Text = "a\r\nb";
+            editor.SetLineSpacing(new ParagraphIndex(0), TextLineSpacings.MultipleLineSpace(1.2));
+            editor.SetLineSpacing(new ParagraphIndex(1), TextLineSpacings.MultipleLineSpace(1.5));
+
+            foreach (var paragraph in editor.ParagraphList.ToArray())
+            {
+                var property = editor.GetParagraphProperty(paragraph);
+                var spacing = (MultipleTextLineSpace) property.LineSpacing;
+                editor.SetLineSpacing(paragraph, TextLineSpacings.FontSizeMultipleLineSpace(spacing.LineSpacing));
+            }
+
+            var expected = new[]
+            {
+                TextLineSpacings.FontSizeMultipleLineSpace(1.2),
+                TextLineSpacings.FontSizeMultipleLineSpace(1.5)
+            };
+            var actual = editor.ParagraphList.Select(p => p.ParagraphProperty.LineSpacing).ToArray();
+            CollectionAssert.AreEqual(expected, actual);
+        });
+
+        "通过 GetParagraph 返回的段落设置并修改段落属性".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var editor = context.TextEditor;
+            editor.Text = "a\r\nb";
+            var paragraph = editor.GetParagraph(new ParagraphIndex(1));
+
+            editor.SetParagraphProperty(paragraph, paragraph.ParagraphProperty with { Indent = 2 });
+            editor.ConfigParagraphProperty(paragraph, p => p with { Indent = p.Indent + 1 });
+
+            Assert.AreEqual(3d, paragraph.ParagraphProperty.Indent);
+        });
+
+        "通过段落对象设置并增减缩进".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var editor = context.TextEditor;
+            editor.Text = "a\r\nb";
+            var paragraph = editor.ParagraphList[1];
+
+            editor.SetIndentation(paragraph, 3);
+            editor.IncreaseIndentation(paragraph, 2);
+            editor.DecreaseIndentation(paragraph);
+
+            Assert.AreEqual(4d, paragraph.ParagraphProperty.Indent);
+        });
+
+        "通过段落对象设置段前段后间距和水平对齐".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var editor = context.TextEditor;
+            editor.Text = "a\r\nb";
+            var paragraph = editor.ParagraphList[1];
+            var expected = paragraph.ParagraphProperty with
+            {
+                ParagraphBefore = 5,
+                ParagraphAfter = 6,
+                HorizontalTextAlignment = HorizontalTextAlignment.Center
+            };
+
+            editor.SetParagraphSpaceBefore(paragraph, 5);
+            editor.SetParagraphSpaceAfter(paragraph, 6);
+            editor.SetHorizontalTextAlignment(paragraph, HorizontalTextAlignment.Center);
+
+            Assert.AreEqual(expected, paragraph.ParagraphProperty);
+        });
+
+        "通过段落对象修改空段起始字号".Test(() =>
+        {
+            using var context = TestFramework.CreateTextEditorInNewWindow();
+            var editor = context.TextEditor;
+            editor.Text = "a\r\n";
+            var paragraph = editor.ParagraphList[1];
+
+            editor.SetParagraphStartRunProperty(paragraph, editor.StyleRunProperty with { FontSize = 32 });
+            editor.ConfigParagraphStartRunProperty(paragraph, p => p with { FontSize = p.FontSize + 2 });
+
+            RunProperty result = editor.GetParagraphStartRunProperty(paragraph);
+            Assert.AreEqual(34d, result.FontSize);
+        });
+    }
+
+    [UIContractTestCase]
     public void ConfigParagraphStartRunProperty()
     {
         "在空段落已有字号的基础上修改起始字号".Test(() =>

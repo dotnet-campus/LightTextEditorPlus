@@ -380,6 +380,10 @@ namespace LightTextEditorPlus
             TextEditorCore.DocumentManager.SetParagraphProperty(index, paragraphProperty);
         }
 
+        /// <inheritdoc cref="SetParagraphProperty(ParagraphIndex, ParagraphProperty)"/>
+        public void SetParagraphProperty(ITextParagraph paragraph, ParagraphProperty paragraphProperty)
+            => SetParagraphProperty(paragraph.Index, paragraphProperty);
+
         /// <summary>
         /// 配置更改段落属性。此方法等同于手动调用 <see cref="GetParagraphProperty(in CaretOffset)"/> 获取段落属性，再调用 <see cref="SetParagraphProperty(in LightTextEditorPlus.Core.Carets.CaretOffset,LightTextEditorPlus.Core.Document.ParagraphProperty)"/> 设置段落属性
         /// </summary>
@@ -404,6 +408,10 @@ namespace LightTextEditorPlus
             ParagraphProperty newParagraphProperty = config(paragraphProperty);
             SetParagraphProperty(index, newParagraphProperty);
         }
+
+        /// <inheritdoc cref="ConfigParagraphProperty(ParagraphIndex, CreateParagraphPropertyDelegate)"/>
+        public void ConfigParagraphProperty(ITextParagraph paragraph, CreateParagraphPropertyDelegate config)
+            => ConfigParagraphProperty(paragraph.Index, config);
 
         /// <summary>
         /// 设置当前光标所在的段落的段落属性
@@ -463,6 +471,10 @@ namespace LightTextEditorPlus
             ConfigParagraphProperty(index, paragraph => paragraph with { Indent = paragraph.Indent + value });
         }
 
+        /// <inheritdoc cref="IncreaseIndentation(ParagraphIndex, double)"/>
+        public void IncreaseIndentation(ITextParagraph paragraph, double value = 1)
+            => IncreaseIndentation(paragraph.Index, value);
+
         /// <summary>
         /// 减少当前段落的缩进
         /// </summary>
@@ -502,6 +514,10 @@ namespace LightTextEditorPlus
             ConfigParagraphProperty(index, paragraph => paragraph with { Indent = paragraph.Indent - value });
         }
 
+        /// <inheritdoc cref="DecreaseIndentation(ParagraphIndex, double)"/>
+        public void DecreaseIndentation(ITextParagraph paragraph, double value = 1)
+            => DecreaseIndentation(paragraph.Index, value);
+
         /// <summary>
         /// 设置当前段落缩进
         /// </summary>
@@ -538,6 +554,10 @@ namespace LightTextEditorPlus
 
             ConfigParagraphProperty(index, paragraph => paragraph with { Indent = indent });
         }
+
+        /// <inheritdoc cref="SetIndentation(ParagraphIndex, double)"/>
+        public void SetIndentation(ITextParagraph paragraph, double indent)
+            => SetIndentation(paragraph.Index, indent);
 
         /// <summary>
         /// 设置当前段落段前间距
@@ -576,6 +596,10 @@ namespace LightTextEditorPlus
             ConfigParagraphProperty(index, paragraph => paragraph with { ParagraphBefore = paragraphBefore });
         }
 
+        /// <inheritdoc cref="SetParagraphSpaceBefore(ParagraphIndex, double)"/>
+        public void SetParagraphSpaceBefore(ITextParagraph paragraph, double paragraphBefore)
+            => SetParagraphSpaceBefore(paragraph.Index, paragraphBefore);
+
         /// <summary>
         /// 设置当前段落段后间距
         /// </summary>
@@ -613,6 +637,10 @@ namespace LightTextEditorPlus
             ConfigParagraphProperty(index, paragraph => paragraph with { ParagraphAfter = paragraphAfter });
         }
 
+        /// <inheritdoc cref="SetParagraphSpaceAfter(ParagraphIndex, double)"/>
+        public void SetParagraphSpaceAfter(ITextParagraph paragraph, double paragraphAfter)
+            => SetParagraphSpaceAfter(paragraph.Index, paragraphAfter);
+
         /// <summary>
         /// 设置当前段落行距
         /// </summary>
@@ -649,6 +677,10 @@ namespace LightTextEditorPlus
 
             ConfigParagraphProperty(index, paragraph => paragraph with { LineSpacing = lineSpacing });
         }
+
+        /// <inheritdoc cref="SetLineSpacing(ParagraphIndex, ITextLineSpacing)"/>
+        public void SetLineSpacing(ITextParagraph paragraph, ITextLineSpacing lineSpacing)
+            => SetLineSpacing(paragraph.Index, lineSpacing);
 
         /// <summary>
         /// 设置当前段落水平对齐
@@ -690,6 +722,10 @@ namespace LightTextEditorPlus
                 paragraph => paragraph with { HorizontalTextAlignment = horizontalTextAlignment });
         }
 
+        /// <inheritdoc cref="SetHorizontalTextAlignment(ParagraphIndex, HorizontalTextAlignment)"/>
+        public void SetHorizontalTextAlignment(ITextParagraph paragraph, HorizontalTextAlignment horizontalTextAlignment)
+            => SetHorizontalTextAlignment(paragraph.Index, horizontalTextAlignment);
+
         private bool CheckHorizontalAlignFeatureDisableWithLog(HorizontalTextAlignment horizontalTextAlignment)
         {
             if (CheckFeaturesDisableWithLog(TextFeatures.HorizontalAlign))
@@ -716,6 +752,10 @@ namespace LightTextEditorPlus
         {
             return TextEditorCore.DocumentManager.GetParagraphProperty(index);
         }
+
+        /// <inheritdoc cref="GetParagraphProperty(ParagraphIndex)"/>
+        public ParagraphProperty GetParagraphProperty(ITextParagraph paragraph)
+            => GetParagraphProperty(paragraph.Index);
 
         /// <summary>
         /// 获取段落属性
