@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -103,6 +103,12 @@ internal sealed class ParagraphData : ITextParagraph
 
     /// <inheritdoc />
     public IReadOnlyRunProperty ParagraphStartRunProperty { get; private set; }
+
+    internal void SetParagraphStartRunProperty(IReadOnlyRunProperty runProperty)
+    {
+        ParagraphStartRunProperty = runProperty;
+        SetDirty();
+    }
 
     public void SetParagraphProperty(ParagraphProperty paragraphProperty)
     {
