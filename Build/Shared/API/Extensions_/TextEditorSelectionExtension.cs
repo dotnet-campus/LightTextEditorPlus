@@ -1,4 +1,4 @@
-﻿#if USE_WPF || USE_AVALONIA
+#if USE_WPF || USE_AVALONIA
 
 using LightTextEditorPlus.Core;
 using LightTextEditorPlus.Core.Carets;
@@ -19,7 +19,7 @@ public static class TextEditorSelectionExtension
     /// <inheritdoc cref="Core.TextEditorSelectionExtension.ClearSelection"/>
     public static void ClearSelection(this TextEditor textEditor)
     {
-        textEditor.TextEditorCore.SelectAll();
+        textEditor.TextEditorCore.ClearSelection();
     }
 
     /// <inheritdoc cref="LightTextEditorPlus.Core.TextEditorSelectionExtension.GetDocumentStartCaretOffset"/>
