@@ -62,9 +62,6 @@ public class RenderInfoProvider
         var result = new List<TextRect>();
         LineLayoutData? currentLineLayoutData = null;
         TextRect currentBounds = default;
-        CharData? lastCharData = null;
-
-        bool isFirst = true;
 
         foreach (var charData in TextEditor.DocumentManager.GetCharDataRange(selection))
         {
@@ -75,26 +72,17 @@ public class RenderInfoProvider
             }
 
             Debug.Assert(charData.CharLayoutData is not null, "进入此方法必然完成布局");
-            var sameLine = !isFirst && ReferenceEquals(charData.CharLayoutData.CurrentLine, currentLineLayoutData);
-
-            if (sameLine)
+            var line = charData.CharLayoutData.CurrentLine;
+            if (currentLineLayoutData is not null && ReferenceEquals(line, currentLineLayoutData))
             {
-                // 在相同的一行里面，先不加入计算
+                currentBounds = currentBounds.Union(charData.GetBounds());
             }
             else
             {
-                if (!isFirst)
-                {
-                    AppendBounds();
-                }
-
-                currentLineLayoutData = charData.CharLayoutData?.CurrentLine;
+                AppendBounds();
+                currentLineLayoutData = line;
                 currentBounds = charData.GetBounds();
             }
-
-            lastCharData = charData;
-
-            isFirst = false;
         }
 
         AppendBounds();
@@ -103,13 +91,12 @@ public class RenderInfoProvider
 
         void AppendBounds()
         {
-            if (lastCharData is null || currentLineLayoutData is null)
+            if (currentLineLayoutData is null)
             {
                 return;
             }
 
-            var lastBounds = lastCharData.GetBounds();
-            TextRect textRect = currentBounds.Union(lastBounds);
+            TextRect textRect = currentBounds;
 
             // 限制高度，防止选择的两行重叠了
             textRect = textRect with

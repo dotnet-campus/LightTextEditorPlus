@@ -1,4 +1,5 @@
 using LightTextEditorPlus.Core.Carets;
+using LightTextEditorPlus.Core.Document;
 using LightTextEditorPlus.Core.Rendering;
 using LightTextEditorPlus.Core.TestsFramework;
 using LightTextEditorPlus.Core.Utils;
@@ -9,6 +10,21 @@ namespace LightTextEditorPlus.Core.Tests.Rendering;
 [TestClass()]
 public class RenderInfoProviderTests
 {
+    [TestMethod]
+    public void SelectAllIncludesLargerMiddleCharacter()
+    {
+        var editor = TestHelper.GetTextEditorCore(new FixCharSizePlatformProvider());
+        editor.AppendText("小大小");
+        var middle = new Selection(new CaretOffset(1), 1);
+        editor.DocumentManager.SetRunProperty<LayoutOnlyRunProperty>(p => p with { FontSize = 32 }, middle);
+
+        editor.SelectAll();
+        var renderInfo = editor.GetRenderInfo();
+        var bounds = renderInfo.GetSelectionBoundsList(editor.CurrentSelection)[0];
+
+        Assert.AreEqual(32d, bounds.Height, 0.0001);
+    }
+
     [ContractTestCase()]
     public void GetSelectionBoundsListTest()
     {
