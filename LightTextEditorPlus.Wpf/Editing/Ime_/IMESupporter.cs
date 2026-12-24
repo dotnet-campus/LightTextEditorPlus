@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
@@ -145,21 +146,69 @@ namespace LightTextEditorPlus.Editing
                 }
             }
 
-            // 这是判断在系统版本大于 Win7 的系统，如 Win10 系统上，使用微软拼音输入法的逻辑
-            // 微软拼音输入法在几个版本，需要修改 Y 坐标，加上输入的行高才可以。但是在一些 Win10 版本，通过补丁又修了这个问题
-            //_isSoftwarePinYinOverWin7 = IsMsInputMethodOverWin7();
-            //上面判断微软拼音的方法，会导致方法被切片，从而在快速得到焦点和失去焦点时，失去焦点清理的代码会先于此函数执行，导致引发错误
+            var offsetForMicrosoftIme = NeedsMicrosoftImeOffset();
             if (_hwndSource == null)
                 return;
-            SetCompositionFont();
-            SetCompositionWindow();
+
+            var caretBounds = Editor.GetCaretBounds();
+            SetCompositionFont(caretBounds.Height);
+            if (_hwndSource?.RootVisual is not { } root || _hwndSource.CompositionTarget is not { } target ||
+                !root.IsAncestorOf(Editor))
+            {
+                return;
+            }
+
+            var toRoot = Editor.TransformToAncestor(root);
+            var editorBounds = new Rect(new Point(), Editor.RenderSize);
+            var editorPixels = Rect.Transform(toRoot.TransformBounds(editorBounds), target.TransformToDevice);
+            SetCompositionWindow(editorPixels, toRoot.TransformBounds(caretBounds), offsetForMicrosoftIme);
         }
 
-        private void SetCompositionFont()
+        private static bool NeedsMicrosoftImeOffset()
+        {
+            if (Environment.OSVersion.Version < new Version(6, 2) ||
+                IMENative.TSF_NativeAPI.TF_CreateInputProcessorProfiles(out var profiles) != 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                profiles.GetCurrentLanguage(out var language);
+                var keyboard = IMENative.TSF_NativeAPI.GUID_TFCAT_TIP_KEYBOARD;
+                if (profiles.GetDefaultLanguageProfile(language, ref keyboard, out var service, out _) != 0 ||
+                    profiles.GetActiveLanguageProfile(ref service, out language, out var profile) != 0 ||
+                    profiles.GetLanguageProfileDescription(ref service, language, ref profile, out var name) != 0 ||
+                    name == IntPtr.Zero)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    return Marshal.PtrToStringBSTR(name) is "微软拼音" or "微软五笔";
+                }
+                finally
+                {
+                    Marshal.FreeBSTR(name);
+                }
+            }
+            catch (COMException ex)
+            {
+                Log($"GetCurrentLanguage: {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                Marshal.ReleaseComObject(profiles);
+            }
+        }
+
+        private void SetCompositionFont(double caretHeight)
         {
             var lf = new IMENative.LOGFONT();
             lf.lfFaceName = Editor.GetFontFamilyName();
-            lf.lfHeight = Editor.GetFontSize();
+            lf.lfHeight = (int) caretHeight;
 
             var hIMC = _currentContext;
 
@@ -184,24 +233,9 @@ namespace LightTextEditorPlus.Editing
             IMENative.ImmSetCompositionFont(hIMC, ref lf);
         }
 
-        private void SetCompositionWindow()
+        private void SetCompositionWindow(Rect editorPixels, Rect caretBounds, bool offsetForMicrosoftIme)
         {
             var hIMC = _currentContext;
-            HwndSource source = _hwndSource ?? throw new ArgumentNullException(nameof(_hwndSource));
-
-            var textEditorLeftTop = Editor.GetTextEditorLeftTop();
-            var caretLeftTop = Editor.GetCaretLeftTop();
-
-            var transformToAncestor = Editor.TransformToAncestor(source.RootVisual);
-
-            var textEditorLeftTopForRootVisual = transformToAncestor.Transform(textEditorLeftTop);
-            var caretLeftTopForRootVisual = transformToAncestor.Transform(caretLeftTop);
-
-            //解决surface上输入法光标位置不正确
-            //现象是surface上光标的位置需要乘以2才能正确，普通电脑上没有这个问题
-            //且此问题与DPI无关，目前用CaretWidth可以有效判断
-            caretLeftTopForRootVisual = new Point(caretLeftTopForRootVisual.X / SystemParameters.CaretWidth,
-                caretLeftTopForRootVisual.Y / SystemParameters.CaretWidth);
 
             //const int CFS_DEFAULT = 0x0000;
             //const int CFS_RECT = 0x0001;
@@ -212,12 +246,14 @@ namespace LightTextEditorPlus.Editing
 
             var form = new IMENative.CompositionForm();
             form.dwStyle = CFS_POINT;
-            form.ptCurrentPos.x = (int) Math.Max(caretLeftTopForRootVisual.X, textEditorLeftTopForRootVisual.X);
-            form.ptCurrentPos.y = (int) Math.Max(caretLeftTopForRootVisual.Y, textEditorLeftTopForRootVisual.Y);
-            //if (_isSoftwarePinYinOverWin7)
-            //{
-            //    form.ptCurrentPos.y += (int) characterBounds.Height;
-            //}
+            // 保留 Surface 上的光标位置兼容处理，仅对编辑器边界使用设备变换。
+            var caretWidth = SystemParameters.CaretWidth;
+            form.ptCurrentPos.x = (int) Math.Max(caretBounds.Left / caretWidth, editorPixels.Left);
+            form.ptCurrentPos.y = (int) Math.Max(caretBounds.Top / caretWidth, editorPixels.Top);
+            if (offsetForMicrosoftIme)
+            {
+                form.ptCurrentPos.y += (int) caretBounds.Height;
+            }
 
             Log($"ImmSetCompositionWindow x={form.ptCurrentPos.x} y={form.ptCurrentPos.y}");
             IMENative.ImmSetCompositionWindow(hIMC, ref form);
