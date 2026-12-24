@@ -160,8 +160,10 @@ namespace LightTextEditorPlus.Editing
 
             var toRoot = Editor.TransformToAncestor(root);
             var editorBounds = new Rect(new Point(), Editor.RenderSize);
-            var editorPixels = Rect.Transform(toRoot.TransformBounds(editorBounds), target.TransformToDevice);
-            SetCompositionWindow(editorPixels, toRoot.TransformBounds(caretBounds), offsetForMicrosoftIme);
+            var toDevice = target.TransformToDevice;
+            var editorPixels = Rect.Transform(toRoot.TransformBounds(editorBounds), toDevice);
+            var caretPixels = Rect.Transform(toRoot.TransformBounds(caretBounds), toDevice);
+            SetCompositionWindow(editorPixels, caretPixels, offsetForMicrosoftIme);
         }
 
         private static bool NeedsMicrosoftImeOffset()
@@ -233,7 +235,7 @@ namespace LightTextEditorPlus.Editing
             IMENative.ImmSetCompositionFont(hIMC, ref lf);
         }
 
-        private void SetCompositionWindow(Rect editorPixels, Rect caretBounds, bool offsetForMicrosoftIme)
+        private void SetCompositionWindow(Rect editorPixels, Rect caretPixels, bool offsetForMicrosoftIme)
         {
             var hIMC = _currentContext;
 
@@ -246,13 +248,11 @@ namespace LightTextEditorPlus.Editing
 
             var form = new IMENative.CompositionForm();
             form.dwStyle = CFS_POINT;
-            // 保留 Surface 上的光标位置兼容处理，仅对编辑器边界使用设备变换。
-            var caretWidth = SystemParameters.CaretWidth;
-            form.ptCurrentPos.x = (int) Math.Max(caretBounds.Left / caretWidth, editorPixels.Left);
-            form.ptCurrentPos.y = (int) Math.Max(caretBounds.Top / caretWidth, editorPixels.Top);
+            form.ptCurrentPos.x = (int) Math.Max(caretPixels.Left, editorPixels.Left);
+            form.ptCurrentPos.y = (int) Math.Max(caretPixels.Top, editorPixels.Top);
             if (offsetForMicrosoftIme)
             {
-                form.ptCurrentPos.y += (int) caretBounds.Height;
+                form.ptCurrentPos.y += (int) caretPixels.Height;
             }
 
             Log($"ImmSetCompositionWindow x={form.ptCurrentPos.x} y={form.ptCurrentPos.y}");
