@@ -1,4 +1,4 @@
-﻿using LightTextEditorPlus.Configurations;
+using LightTextEditorPlus.Configurations;
 using LightTextEditorPlus.Core;
 using LightTextEditorPlus.Core.Carets;
 using LightTextEditorPlus.Core.Diagnostics.LogInfos;
@@ -480,25 +480,16 @@ public partial class TextEditor : FrameworkElement, IRenderManager, IIMETextEdit
 
     string IIMETextEditor.GetFontFamilyName()
     {
-        return CurrentCaretRunProperty.FontName.UserFontName;
+        return CurrentCaretRunProperty.GetRenderingFontFamily().Source;
     }
 
-    int IIMETextEditor.GetFontSize()
-    {
-        return (int) Math.Round(CurrentCaretRunProperty.FontSize);
-    }
-
-    System.Windows.Point IIMETextEditor.GetTextEditorLeftTop()
-    {
-        return new System.Windows.Point();
-    }
-
-    System.Windows.Point IIMETextEditor.GetCaretLeftTop()
+    System.Windows.Rect IIMETextEditor.GetCaretBounds()
     {
         var renderInfoProvider = ForceLayout();
         var caretRenderInfo = renderInfoProvider.GetCurrentCaretRenderInfo();
-        var caretBounds = caretRenderInfo.GetCaretBounds(CaretConfiguration.DefaultCaretThickness);
-        return caretBounds.ToWpfRect().TopLeft;
+        var caretThickness = CaretConfiguration.CaretThickness;
+        var caretBounds = caretRenderInfo.GetCaretBounds(caretThickness);
+        return caretBounds.ToWpfRect();
     }
 
     /// <inheritdoc />

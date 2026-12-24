@@ -208,7 +208,7 @@ namespace LightTextEditorPlus.Editing
             [SecurityCritical]
             void EnumInputProcessorInfo();
 
-            [SecurityCritical]
+            [PreserveSig, SecurityCritical]
             int GetDefaultLanguageProfile(short langid, ref Guid catid, out Guid clsid, out Guid profile);
 
             [SecurityCritical]
